@@ -243,6 +243,12 @@ describe('vimeo provider DOM coverage', () => {
     [undefined, 'https://player.vimeo.com/video/110138539?'],
     ['https://vimeo.example.com', 'https://vimeo.example.com/video/110138539?'],
     ['https://vimeo.example.com/', 'https://vimeo.example.com/video/110138539?'],
+    ['https:vimeo.example.com', 'https://vimeo.example.com/video/110138539?'],
+    [' https://vimeo.example.com ', 'https://vimeo.example.com/video/110138539?'],
+    [
+      'https://vimeo.example.com/player/?a=1#b',
+      'https://vimeo.example.com/player/video/110138539?',
+    ],
   ])('builds the embed URL from vimeoHost %s', async (vimeoHost, expected) => {
     const { Player } = createVimeoPlayerMock();
     testGlobal.Vimeo = { Player: Player as unknown as VimeoNamespace['Player'] };
@@ -260,6 +266,28 @@ describe('vimeo provider DOM coverage', () => {
     await Promise.resolve();
 
     expect(element?.getAttribute('src')).toContain(expected);
+  });
+
+  it.each([
+    ['http://player.vimeo.com'],
+    ['//player.vimeo.com'],
+    ['player.vimeo.com'],
+    [''],
+  ])('falls back to the default vimeoHost when the option is not https (%s)', async (vimeoHost) => {
+    const { Player } = createVimeoPlayerMock();
+    testGlobal.Vimeo = { Player: Player as unknown as VimeoNamespace['Player'] };
+
+    const video = new VideoWorkerVimeo('https://vimeo.com/110138539', { vimeoHost });
+
+    let element: HTMLIFrameElement | undefined;
+    video.getVideo((node) => {
+      element = node;
+    });
+
+    await Promise.resolve();
+
+    const src = element?.getAttribute('src') ?? '';
+    expect(src.startsWith('https://player.vimeo.com/video/110138539?')).toBe(true);
   });
 
   it('reports the mute state the player holds, not the one implied by the volume', async () => {

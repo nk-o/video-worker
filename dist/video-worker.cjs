@@ -39,6 +39,23 @@ function extend(out, ...args) {
   return target;
 }
 
+function trimTrailingSlash(url) {
+  return url.replace(/\/+$/, "");
+}
+
+function safeHost(value, fallback) {
+  if (typeof value === "string") {
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:") {
+        return trimTrailingSlash(url.origin + url.pathname);
+      }
+    } catch (e) {
+    }
+  }
+  return trimTrailingSlash(fallback);
+}
+
 let ID = 0;
 class VideoWorkerBase {
   constructor(url, options) {
@@ -47,6 +64,8 @@ class VideoWorkerBase {
     this.url = url;
     this.options_default = { ...defaults };
     this.options = extend({ ...this.options_default }, options);
+    this.options.youtubeHost = safeHost(this.options.youtubeHost, defaults.youtubeHost);
+    this.options.vimeoHost = safeHost(this.options.vimeoHost, defaults.vimeoHost);
     this.videoID = this.constructor.parseURL(url);
     if (this.videoID) {
       this.init();
@@ -403,10 +422,6 @@ if (typeof window !== "undefined") {
   win = globalThis;
 }
 var global = win;
-
-function trimTrailingSlash(url) {
-  return url.replace(/\/+$/, "");
-}
 
 const VIMEO_IFRAME_ALLOW = "autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share";
 let VimeoAPIadded = 0;
