@@ -148,7 +148,7 @@ new VideoWorker('<URL_TO_YOUR_VIDEO>', {
 
 ### Custom player host
 
-`youtubeHost` and `vimeoHost` set the origin the embed iframe is loaded from. Any address is accepted, so you can point the player at a privacy-enhanced domain or at your own reverse proxy. A trailing slash is fine.
+`youtubeHost` and `vimeoHost` set the origin the embed iframe is loaded from. It must be an absolute `https` address, so you can point the player at a privacy-enhanced domain or at your own reverse proxy. A trailing slash is fine. Any other value falls back to the default host.
 
 ```javascript
 // YouTube's privacy-enhanced mode: no cookies are set until playback starts.
