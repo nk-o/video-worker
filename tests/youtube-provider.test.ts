@@ -150,6 +150,8 @@ describe('youtube provider DOM coverage', () => {
   it.each([
     ['https://www.youtube-nocookie.com', 'https://www.youtube-nocookie.com'],
     ['https://yt.example.com/', 'https://yt.example.com'],
+    ['https:yt.example.com', 'https://yt.example.com'],
+    [' https://yt.example.com ', 'https://yt.example.com'],
   ])('serves the embed from youtubeHost %s', (youtubeHost, expected) => {
     const { Player } = createYouTubePlayerMock();
     testGlobal.YT = {
@@ -162,6 +164,25 @@ describe('youtube provider DOM coverage', () => {
     video.getVideo(() => {});
 
     expect(video.playerOptions?.host).toBe(expected);
+  });
+
+  it.each([
+    ['http://www.youtube.com'],
+    ['//www.youtube.com'],
+    ['www.youtube.com'],
+    [''],
+  ])('falls back to the default youtubeHost when the option is not https (%s)', (youtubeHost) => {
+    const { Player } = createYouTubePlayerMock();
+    testGlobal.YT = {
+      Player: Player as unknown as YouTubeNamespace['Player'],
+      PlayerState: { ENDED: 0, PAUSED: 2, PLAYING: 1 },
+      loaded: 1,
+    };
+
+    const video = new VideoWorkerYoutube('https://youtu.be/ab0TSkLe-E0', { youtubeHost });
+    video.getVideo(() => {});
+
+    expect(video.playerOptions?.host).toBe('https://www.youtube.com');
   });
 
   it('restarts a looped video before its natural end, using the current duration', () => {

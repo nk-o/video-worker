@@ -8,6 +8,7 @@ import type {
   VideoWorkerOptionsInput,
 } from './types';
 import extend from './utils/extend';
+import safeHost from './utils/safe-host';
 
 let ID = 0;
 
@@ -46,6 +47,11 @@ class VideoWorkerBase {
     this.url = url;
     this.options_default = { ...defaults };
     this.options = extend({ ...this.options_default }, options);
+
+    // The host options decide the origin of the embed iframe, so only an
+    // https host is kept; anything else falls back to the default.
+    this.options.youtubeHost = safeHost(this.options.youtubeHost, defaults.youtubeHost);
+    this.options.vimeoHost = safeHost(this.options.vimeoHost, defaults.vimeoHost);
 
     // check URL
     this.videoID = (this.constructor as typeof VideoWorkerBase).parseURL(url);
