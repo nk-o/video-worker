@@ -19,10 +19,10 @@ export default function safeHost(value: string, fallback: string): string {
       const url = new URL(value);
 
       if (url.protocol === 'https:') {
-        // Return the normalized URL, not the raw input, so a value such as
+        // Return the normalized address, not the raw input, so a value such as
         // `https:host` or one with surrounding spaces becomes a real origin
         // before it is joined with the video path.
-        return trimTrailingSlash(url.href);
+        return trimTrailingSlash(url.origin + url.pathname);
       }
     } catch {
       // Not an absolute URL; use the fallback.

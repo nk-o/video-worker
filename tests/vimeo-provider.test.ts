@@ -245,6 +245,10 @@ describe('vimeo provider DOM coverage', () => {
     ['https://vimeo.example.com/', 'https://vimeo.example.com/video/110138539?'],
     ['https:vimeo.example.com', 'https://vimeo.example.com/video/110138539?'],
     [' https://vimeo.example.com ', 'https://vimeo.example.com/video/110138539?'],
+    [
+      'https://vimeo.example.com/player/?a=1#b',
+      'https://vimeo.example.com/player/video/110138539?',
+    ],
   ])('builds the embed URL from vimeoHost %s', async (vimeoHost, expected) => {
     const { Player } = createVimeoPlayerMock();
     testGlobal.Vimeo = { Player: Player as unknown as VimeoNamespace['Player'] };

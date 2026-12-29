@@ -152,6 +152,7 @@ describe('youtube provider DOM coverage', () => {
     ['https://yt.example.com/', 'https://yt.example.com'],
     ['https:yt.example.com', 'https://yt.example.com'],
     [' https://yt.example.com ', 'https://yt.example.com'],
+    ['https://yt.example.com/?a=1#b', 'https://yt.example.com'],
   ])('serves the embed from youtubeHost %s', (youtubeHost, expected) => {
     const { Player } = createYouTubePlayerMock();
     testGlobal.YT = {

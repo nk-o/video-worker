@@ -48,7 +48,7 @@ function safeHost(value, fallback) {
     try {
       const url = new URL(value);
       if (url.protocol === "https:") {
-        return trimTrailingSlash(url.href);
+        return trimTrailingSlash(url.origin + url.pathname);
       }
     } catch (e) {
     }
